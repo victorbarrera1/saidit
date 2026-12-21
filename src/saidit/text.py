@@ -18,6 +18,8 @@ oh guess know need needs one two
 el la los las un una unos unas y o u de del al a en con por para que se lo le les su sus es son fue era
 ser estar esta este esto estos estas eso ese esa como mas pero si no ya muy tambien hay me mi mis te tu
 tus nos nuestro nuestra vamos va bueno entonces osea pues eh este vale ok
+ill im ive id youre youll youve weve were theyre dont doesnt didnt cant wont isnt arent wasnt thats theres
+whats lets gotta
 """.split()
 )
 
