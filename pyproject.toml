@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "saidit"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Check AI meeting notes against the transcript: every decision and action item gets the quote and timestamp that backs it, or a flag."
 readme = "README.md"
 requires-python = ">=3.10"
