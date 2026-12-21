@@ -128,12 +128,17 @@ class Index:
         return best
 
 
-def _quote(index: Index, first: int, last: int, claim_tokens: set[str], limit: int = 220) -> Evidence:
-    # the passage with most matched words is the anchor
-    position = max(
-        range(first, last + 1),
-        key=lambda k: (len(index.tokens[k] & claim_tokens), -k),
-    )
+def _quote(
+    index: Index, first: int, last: int, claim_tokens: set[str], owner: str | None = None, limit: int = 220
+) -> Evidence:
+    # the passage with most matched words is the anchor; the owner speaking wins a tie
+    owner_keys = {stem(w) for w in words(owner)} if owner else set()
+
+    def key(k: int) -> tuple[float, int]:
+        bonus = 0.5 if owner_keys and owner_keys & index._speaker_tokens(index.passages[k]) else 0.0
+        return (len(index.tokens[k] & claim_tokens) + bonus, -k)
+
+    position = max(range(first, last + 1), key=key)
     anchor = index.passages[position]
     text = anchor.text
     if len(text) > limit:
@@ -171,7 +176,7 @@ def check_claim(claim: Claim, index: Index, strict: float = 0.6, loose: float = 
             result.warnings.append("no due date")
     if score < loose:
         return result
-    result.evidence = _quote(index, first, last, set(claim_tokens))
+    result.evidence = _quote(index, first, last, set(claim_tokens), claim.owner)
     # details are checked in the matched window plus one passage on each side
     lo, hi = max(0, first - 1), min(len(index.passages) - 1, last + 1)
     _, context = index.window(lo, hi)
@@ -188,6 +193,15 @@ def check_claim(claim: Claim, index: Index, strict: float = 0.6, loose: float = 
             result.problems.append(
                 f"date '{date_name(key)}' not said here" + (f" (transcript says {near})" if near else "")
             )
+    if result.problems:
+        # show the passage that says the other number or date, it is what the reader needs to see
+        for k in range(lo, hi + 1):
+            said = index.passages[k].text
+            if (claim.dates and dates(said) and not claim.dates & dates(said)) or (
+                claim.numbers and numbers(said) and not claim.numbers & numbers(said)
+            ):
+                result.evidence = _quote(index, k, k, set(claim_tokens), claim.owner)
+                break
     if claim.owner and index.people and not _owner_present(claim.owner, index, result.evidence.anchor):
         who = result.evidence.speaker
         result.problems.append(f"{claim.owner} not mentioned here" + (f" (said by {who})" if who else ""))
