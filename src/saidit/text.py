@@ -73,7 +73,7 @@ def stem(word: str) -> str:
     """A light stemmer: enough to match 'shipping', 'ships' and 'shipped'."""
     if word.isdigit() or len(word) <= 3:
         return word
-    for suffix in ("ations", "ation", "aciones", "acion", "ments", "ment", "iendo", "ando", "ings", "ing",
+    for suffix in ("ities", "ity", "ations", "ation", "aciones", "acion", "ments", "ment", "iendo", "ando", "ings", "ing",
                    "edly", "ies", "ied", "es", "ed", "ly", "s", "e", "a", "o"):  # fmt: skip
         if word.endswith(suffix) and len(word) - len(suffix) >= 3:
             word = word[: -len(suffix)]
