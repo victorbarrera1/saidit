@@ -65,3 +65,18 @@ def test_spoken_numbers_match_written_ones():
 def test_empty_transcript():
     report = check(parse("- Ship the mobile release on Friday", []), [])
     assert report.results[0].verdict == UNSUPPORTED
+
+
+def test_claim_with_words_nobody_said_is_not_supported():
+    segments = parse_transcript(
+        "Ana: The remote needs a power button.\nBen: And the remote should be cheap to build.\n", ".txt"
+    )
+    result = check(parse("- The remote will be solar powered", ["Ana", "Ben"]), segments).results[0]
+    assert result.verdict in (WEAK, UNSUPPORTED)
+    assert result.unsaid == ["solar"]
+
+
+def test_spelled_acronyms_match():
+    segments = parse_transcript("Ana: We go with D_V_D_ buttons, not V_C_R_.\n", ".txt")
+    claims = parse("- We go with DVD buttons, not VCR", ["Ana"])
+    assert check(claims, segments).results[0].verdict == SUPPORTED

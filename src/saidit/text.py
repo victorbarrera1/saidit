@@ -18,6 +18,19 @@ oh guess know need needs one two
 el la los las un una unos unas y o u de del al a en con por para que se lo le les su sus es son fue era
 ser estar esta este esto estos estas eso ese esa como mas pero si no ya muy tambien hay me mi mis te tu
 tus nos nuestro nuestra vamos va bueno entonces osea pues eh este vale ok
+ill im ive id youre youll youve weve were theyre dont doesnt didnt cant wont isnt arent wasnt thats theres
+whats lets gotta
+""".split()
+)
+
+# words that summaries use about a meeting but people rarely say in it
+SUMMARY_WORDS = set(
+    """
+team group everyone attendees participant participants meeting discussion discuss discussed confirm confirmed
+mention mentioned note noted point pointed suggest suggested propose proposed review reviewed talk talked
+thought believe believed argue argued explain explained state stated add added agree agreed decide decided
+conclude concluded raise raised highlight highlighted express expressed emphasize emphasized also overall
+equipo grupo reunion discutio menciono senalo propuso comento acordo decidio
 """.split()
 )
 
@@ -71,7 +84,7 @@ def stem(word: str) -> str:
     """A light stemmer: enough to match 'shipping', 'ships' and 'shipped'."""
     if word.isdigit() or len(word) <= 3:
         return word
-    for suffix in ("ations", "ation", "aciones", "acion", "ments", "ment", "iendo", "ando", "ings", "ing",
+    for suffix in ("ities", "ity", "ations", "ation", "aciones", "acion", "ments", "ment", "iendo", "ando", "ings", "ing",
                    "edly", "ies", "ied", "es", "ed", "ly", "s", "e", "a", "o"):  # fmt: skip
         if word.endswith(suffix) and len(word) - len(suffix) >= 3:
             word = word[: -len(suffix)]
@@ -81,8 +94,12 @@ def stem(word: str) -> str:
     return word
 
 
+SPELLED = re.compile(r"\b(?:[a-z]_){2,}")
+
+
 def words(text: str) -> list[str]:
-    return [w.replace(",", "").replace("'", "") for w in WORD.findall(fold(text))]
+    folded = SPELLED.sub(lambda m: m.group(0).replace("_", ""), fold(text))  # D_V_D_ -> dvd
+    return [w.replace(",", "").replace("'", "") for w in WORD.findall(folded)]
 
 
 def number_tokens(text: str) -> list[str]:
@@ -90,11 +107,15 @@ def number_tokens(text: str) -> list[str]:
     return [f"#{v:g}" for v in sorted(numbers(text))]
 
 
-def tokens(text: str) -> list[str]:
-    """Content words, stemmed, without stopwords or number words."""
+def tokens(text: str, summary: bool = False) -> list[str]:
+    """Content words, stemmed, without stopwords or number words.
+
+    With summary=True, words like "discussed" or "the team" that notes use
+    about a meeting are dropped too.
+    """
     out = []
     for w in words(text):
-        if w in STOPWORDS or w in NUMBER_WORDS:
+        if w in STOPWORDS or w in NUMBER_WORDS or (summary and w in SUMMARY_WORDS):
             continue
         if len(w) == 1 and not w.isdigit():
             continue

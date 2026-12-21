@@ -65,6 +65,7 @@ class Result:
     evidence: Evidence | None = None
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    unsaid: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -96,6 +97,9 @@ class Index:
     def _speaker_tokens(self, p: Segment) -> set[str]:
         return {stem(w) for w in words(p.speaker)} if p.speaker else set()
 
+    def said(self, token: str) -> bool:
+        return token in self.idf
+
     def weight(self, token: str) -> float:
         return self.idf.get(token, self.default_idf)
 
@@ -108,9 +112,14 @@ class Index:
 
     def best(self, claim_tokens: list[str], span: int = 3) -> tuple[float, int, int]:
         wanted = set(claim_tokens)
-        total = sum(self.weight(t) for t in wanted)
+        # numbers help when they match but do not count against a claim when they don't:
+        # a wrong number is reported as a mismatch, not as a missing match
+        plain = {t for t in wanted if not t.startswith("#")}
+        total = sum(self.weight(t) for t in plain)
         if not wanted or not self.passages:
             return 0.0, 0, 0
+        if not total:
+            total = 0.0
         # cheap prefilter: passages sharing at least one rare-ish token
         best = (0.0, 0, 0)
         for i in range(len(self.passages)):
@@ -122,7 +131,8 @@ class Index:
                     last = min(len(self.passages) - 1, first + size - 1)
                     toks, _ = self.window(first, last)
                     hit = sum(self.weight(t) for t in wanted & toks)
-                    score = hit / total - 0.02 * (last - first)
+                    bonus = sum(self.weight(t) for t in (wanted - plain) & toks)
+                    score = hit / (total + bonus) - 0.02 * (last - first) if total + bonus else 0.0
                     if score > best[0] + 1e-9:
                         best = (score, first, last)
         return best
@@ -165,7 +175,8 @@ def _owner_present(owner: str, index: Index, anchor: int) -> bool:
 
 
 def check_claim(claim: Claim, index: Index, strict: float = 0.6, loose: float = 0.35) -> Result:
-    claim_tokens = [t for t in tokens(claim.text) if t not in index.name_tokens] or tokens(claim.text)
+    content = tokens(claim.text, summary=True) or tokens(claim.text)
+    claim_tokens = [t for t in content if t not in index.name_tokens] or content
     claim_tokens += number_tokens(claim.text)
     score, first, last = index.best(claim_tokens)
     result = Result(claim=claim, verdict=UNSUPPORTED, score=round(max(score, 0.0), 3))
@@ -174,7 +185,15 @@ def check_claim(claim: Claim, index: Index, strict: float = 0.6, loose: float = 
             result.warnings.append("no owner")
         if not claim.dates:
             result.warnings.append("no due date")
-    if score < loose:
+    # words of the claim that nobody said anywhere in the meeting
+    original = {}
+    for w in words(claim.text):
+        original.setdefault(stem(w), w)
+    unsaid = [t for t in dict.fromkeys(claim_tokens) if not index.said(t) and not t.startswith("#")]
+    result.unsaid = [original.get(t, t) for t in unsaid]
+    total = sum(index.weight(t) for t in set(claim_tokens)) or 1.0
+    unsaid_share = sum(index.weight(t) for t in unsaid) / total
+    if score < loose or (score < strict and unsaid_share >= 0.4):
         return result
     result.evidence = _quote(index, first, last, set(claim_tokens), claim.owner)
     # details are checked in the matched window plus one passage on each side
@@ -207,7 +226,7 @@ def check_claim(claim: Claim, index: Index, strict: float = 0.6, loose: float = 
         result.problems.append(f"{claim.owner} not mentioned here" + (f" (said by {who})" if who else ""))
     if result.problems:
         result.verdict = MISMATCH
-    elif score >= strict:
+    elif score >= strict and unsaid_share < 0.35:
         result.verdict = SUPPORTED
     else:
         result.verdict = WEAK
