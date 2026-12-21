@@ -1,0 +1,93 @@
+WEBVTT
+
+001
+00:00:03.000 --> 00:00:08.880
+<v Ana Rojas>Okay, let's get started. Main topic today is the launch of the mobile app.</v>
+
+002
+00:00:10.280 --> 00:00:14.480
+<v Ana Rojas>We said March 12 last time. Is that still realistic?</v>
+
+003
+00:00:15.880 --> 00:00:23.440
+<v Ben Cole>From the engineering side, yes. The last bugs in checkout are fixed, we only need the store review.</v>
+
+004
+00:00:24.840 --> 00:00:32.400
+<v Carla Diaz>Apple review usually takes two or three days, so if we submit on March 5 we are safe.</v>
+
+005
+00:00:33.800 --> 00:00:38.840
+<v Ana Rojas>Good. So we keep March 12 as the launch date. Everyone agrees?</v>
+
+006
+00:00:40.240 --> 00:00:42.240
+<v Ben Cole>Agreed.</v>
+
+007
+00:00:43.640 --> 00:00:45.640
+<v Carla Diaz>Yes, agreed.</v>
+
+008
+00:00:47.040 --> 00:00:49.980
+<v Ana Rojas>Next, pricing. Marketing proposed a launch discount.</v>
+
+009
+00:00:51.380 --> 00:00:56.840
+<v Dan Park>Right. We'd offer twenty percent off the annual plan for the first month.</v>
+
+010
+00:00:58.240 --> 00:01:02.440
+<v Ben Cole>Do we have the budget for the ads around that?</v>
+
+011
+00:01:03.840 --> 00:01:10.140
+<v Dan Park>The ad budget for launch week is four thousand dollars. I checked with finance yesterday.</v>
+
+012
+00:01:11.540 --> 00:01:17.000
+<v Ana Rojas>Okay, four thousand for launch week, twenty percent discount. Let's go with that.</v>
+
+013
+00:01:18.400 --> 00:01:21.340
+<v Ana Rojas>Ben, can you finish the pricing page?</v>
+
+014
+00:01:22.740 --> 00:01:26.940
+<v Ben Cole>Yes, I can have the pricing page ready by Thursday.</v>
+
+015
+00:01:28.340 --> 00:01:30.860
+<v Ana Rojas>Thursday works. Carla, the press kit?</v>
+
+016
+00:01:32.260 --> 00:01:38.140
+<v Carla Diaz>I'll send the press kit to the agency on Monday, with the new screenshots.</v>
+
+017
+00:01:39.540 --> 00:01:42.900
+<v Dan Park>I need those screenshots too, for the ads.</v>
+
+018
+00:01:44.300 --> 00:01:47.660
+<v Carla Diaz>Sure, I'll share them with you as well.</v>
+
+019
+00:01:49.060 --> 00:01:52.840
+<v Ana Rojas>What about the FAQ page? Some answers are outdated.</v>
+
+020
+00:01:54.240 --> 00:01:59.700
+<v Dan Park>Someone should update it before launch, but I'm not sure who has access.</v>
+
+021
+00:02:01.100 --> 00:02:03.200
+<v Ana Rojas>Let's figure that out later.</v>
+
+022
+00:02:04.600 --> 00:02:11.740
+<v Ben Cole>One more thing. I'll set up the crash reporting dashboard so we can watch the first days.</v>
+
+023
+00:02:13.140 --> 00:02:18.180
+<v Ana Rojas>Great. Anything else? No? Then we meet again next Tuesday. Thanks everyone.</v>

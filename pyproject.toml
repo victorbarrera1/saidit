@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "saidit"
+version = "0.1.0"
+description = "Check AI meeting notes against the transcript: every decision and action item gets the quote and timestamp that backs it, or a flag."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Victor Barrera" }]
+keywords = ["meetings", "transcript", "minutes", "action-items", "llm", "hallucination", "vtt", "srt", "zoom", "teams"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business",
+  "Topic :: Text Processing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.scripts]
+saidit = "saidit.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/victorbarrera1/saidit"
+Issues = "https://github.com/victorbarrera1/saidit/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]  # long regexes; ruff format keeps code lines short
