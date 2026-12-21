@@ -226,7 +226,7 @@ def check_claim(claim: Claim, index: Index, strict: float = 0.6, loose: float = 
         result.problems.append(f"{claim.owner} not mentioned here" + (f" (said by {who})" if who else ""))
     if result.problems:
         result.verdict = MISMATCH
-    elif score >= strict:
+    elif score >= strict and unsaid_share < 0.35:
         result.verdict = SUPPORTED
     else:
         result.verdict = WEAK
