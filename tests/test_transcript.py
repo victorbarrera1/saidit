@@ -91,7 +91,10 @@ def test_srt_with_speaker_prefix():
 
 def test_zoom_text():
     segs = parse(ZOOM, ".txt")
-    assert [(s.speaker, s.text) for s in segs] == [("Ana Rojas", "Let's start."), ("Ben Cole", "Pricing page by Friday.")]
+    assert [(s.speaker, s.text) for s in segs] == [
+        ("Ana Rojas", "Let's start."),
+        ("Ben Cole", "Pricing page by Friday."),
+    ]
     assert segs[0].start == 10 * 3600 + 2 * 60 + 15
 
 
@@ -114,7 +117,12 @@ def test_plain_speaker_log():
 
 
 def test_json_segments_and_qmsum_style():
-    data = {"meeting_transcripts": [{"speaker": "Ana", "content": "Hello  there"}, {"speaker": "Ben", "content": ""}]}
+    data = {
+        "meeting_transcripts": [
+            {"speaker": "Ana", "content": "Hello  there"},
+            {"speaker": "Ben", "content": ""},
+        ]
+    }
     segs = parse(json.dumps(data), ".json")
     assert len(segs) == 1 and segs[0].text == "Hello there"
     segs = parse(json.dumps([{"speaker": "A", "text": "x", "start": "00:01:00"}]), ".json")

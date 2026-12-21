@@ -2,7 +2,8 @@ from pathlib import Path
 
 from saidit.check import MISMATCH, SUPPORTED, UNSUPPORTED, WEAK, check
 from saidit.notes import parse
-from saidit.transcript import load, parse as parse_transcript, speakers
+from saidit.transcript import load, speakers
+from saidit.transcript import parse as parse_transcript
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "launch-sync"
 
