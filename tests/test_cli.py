@@ -33,7 +33,10 @@ def test_check_markdown(capsys):
     main(["check", VTT, NOTES, "--format", "md"])
     out = capsys.readouterr().out
     assert out.startswith("# saidit report")
-    assert "| ✗ | **decision**: The free trial is extended to 30 days. | not found in the transcript |" in out
+    assert (
+        "| ✗ | **decision**: The free trial is extended to 30 days. | not found in the transcript "
+        "(never said: free, trial, extended, 30) |"
+    ) in out
 
 
 def test_problems_only_hides_supported(capsys):
