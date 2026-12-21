@@ -137,7 +137,12 @@ def numbers(text: str) -> set[float]:
             j = i + 1
             while j < len(seq) and seq[j] in NUMBER_WORDS:
                 nxt = NUMBER_WORDS[seq[j]]
-                value = value * nxt if nxt in (100, 1000) else value + nxt
+                if nxt in (100, 1000):
+                    value *= nxt
+                elif value >= 20 and value % 10 == 0 and nxt < 10 or value >= 100 and nxt < value:
+                    value += nxt  # twenty two, three hundred twenty
+                else:
+                    break  # "twelve fifty" is two numbers, not 62
                 j += 1
             found.add(float(value))
             if j < len(seq) and seq[j] in ("k", "thousand", "mil"):
