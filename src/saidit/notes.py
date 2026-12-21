@@ -17,7 +17,9 @@ META_LINE = re.compile(
 )
 BULLET = re.compile(r"^\s*(?:[-*•+]|\d{1,2}[.)])\s+(?:\[[ xX]\]\s*)?")
 CHECKBOX = re.compile(r"^\s*(?:[-*•+]\s+)?\[[ xX]\]\s*")
-HEADING = re.compile(r"^\s*(?:#{1,6}\s+(?P<h1>.+?)\s*#*\s*$|\*\*(?P<h2>[^*]+?)\*\*:?\s*$|(?P<h3>[A-ZÁÉÍÓÚÑ][^.!?]{1,40}):\s*$)")
+HEADING = re.compile(
+    r"^\s*(?:#{1,6}\s+(?P<h1>.+?)\s*#*\s*$|\*\*(?P<h2>[^*]+?)\*\*:?\s*$|(?P<h3>[A-ZÁÉÍÓÚÑ][^.!?]{1,40}):\s*$)"
+)
 ACTION_WORDS = re.compile(
     r"\b(will|to send|to share|to prepare|to follow up|to draft|to review|to schedule|to update|is going to|"
     r"action item|todo|owner|assigned|va a|van a|se encarga|se compromete|enviara|preparara|revisara|"
@@ -28,7 +30,9 @@ DECISION_WORDS = re.compile(
     r"\b(decided|agreed|approved|chose|will go with|settled on|signed off|decidi|acord|aprob|se eligio|quedamos)",
     re.I,
 )
-OWNER_LABEL = re.compile(r"(?:owner|assignee|responsable|encargad[oa])\s*[:=]\s*@?(?P<name>[\w.' -]{2,40}?)\s*(?:[,;)\]]|$)", re.I)
+OWNER_LABEL = re.compile(
+    r"(?:owner|assignee|responsable|encargad[oa])\s*[:=]\s*@?(?P<name>[\w.' -]{2,40}?)\s*(?:[,;)\]]|$)", re.I
+)
 AT_NAME = re.compile(r"@(?P<name>[A-Za-zÀ-ÿ][\w.-]{1,30})")
 LEAD_NAME = re.compile(
     r"^(?:\*\*)?(?P<name>[A-ZÁÉÍÓÚÑ][\wÁÉÍÓÚÑáéíóúñ.'-]+(?:\s+[A-ZÁÉÍÓÚÑ][\wáéíóúñ.'-]+){0,2})(?:\*\*)?"
@@ -73,10 +77,20 @@ def find_owner(text: str, people: list[str]) -> str | None:
         first = fold(person).split()[0]
         if len(first) < 3:
             continue
-        if re.search(rf"\b{re.escape(fold(person))}\b", folded) or re.search(rf"\b{re.escape(first)}\b", folded):
+        if re.search(rf"\b{re.escape(fold(person))}\b", folded) or re.search(
+            rf"\b{re.escape(first)}\b", folded
+        ):
             return person
     m = LEAD_NAME.match(text)
-    if not m or m.group("name").split()[0].lower() in {"we", "the", "team", "everyone", "all", "todos", "equipo"}:
+    if not m or m.group("name").split()[0].lower() in {
+        "we",
+        "the",
+        "team",
+        "everyone",
+        "all",
+        "todos",
+        "equipo",
+    }:
         return None
     if people and not re.match(r"^\S+(?:\s+\S+){0,2}\s*(?::|[-–—]\s)", text):
         # with a known list of speakers, "Pricing will..." is a sentence, not a person
@@ -87,7 +101,9 @@ def find_owner(text: str, people: list[str]) -> str | None:
 def _kind(text: str, section_kind: str, people: list[str]) -> str:
     if section_kind in ("action", "decision"):
         return section_kind
-    if re.match(r"^\s*(?:[-*•+]\s+)?\[[ xX]\]", text) or re.match(r"^\s*(action|todo|ai)\s*:", _clean(text), re.I):
+    if re.match(r"^\s*(?:[-*•+]\s+)?\[[ xX]\]", text) or re.match(
+        r"^\s*(action|todo|ai)\s*:", _clean(text), re.I
+    ):
         return "action"
     if DECISION_WORDS.search(text):
         return "decision"

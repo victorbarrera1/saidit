@@ -169,7 +169,9 @@ def dates(text: str) -> set[str]:
     for word, month in MONTHS.items():
         if word == "may" and not re.search(r"\bmay\s+\d", folded):
             continue  # 'may' is usually the verb
-        if word in ("mar", "jun", "jul", "oct", "nov", "dec", "sep") and not re.search(rf"\b{word}\s+\d", folded):
+        if word in ("mar", "jun", "jul", "oct", "nov", "dec", "sep") and not re.search(
+            rf"\b{word}\s+\d", folded
+        ):
             continue
         if f" {word} " in folded:
             found.add(f"month-{month}")

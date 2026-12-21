@@ -8,8 +8,8 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from saidit.notes import Claim
-from saidit.transcript import Segment, passages, speakers
 from saidit.text import dates, fold, number_tokens, numbers, stem, tokens, words
+from saidit.transcript import Segment, passages, speakers
 
 SUPPORTED = "supported"
 MISMATCH = "mismatch"
@@ -83,7 +83,9 @@ class Index:
         self.passages = passages(segments, max_words=max_words)
         self.people = speakers(segments)
         self.name_tokens = {stem(w) for p in self.people for w in words(p)}
-        self.tokens = [set(tokens(p.text)) | set(number_tokens(p.text)) | self._speaker_tokens(p) for p in self.passages]
+        self.tokens = [
+            set(tokens(p.text)) | set(number_tokens(p.text)) | self._speaker_tokens(p) for p in self.passages
+        ]
         df: Counter[str] = Counter()
         for toks in self.tokens:
             df.update(toks)
@@ -141,7 +143,9 @@ def _quote(index: Index, first: int, last: int, claim_tokens: set[str], limit: i
         hi = min(len(text), lo + limit)
         lo = max(0, hi - limit)
         text = ("…" if lo else "") + text[lo:hi].strip() + ("…" if hi < len(text) else "")
-    return Evidence(text=text, start=anchor.start, speaker=anchor.speaker, first=first, last=last, anchor=position)
+    return Evidence(
+        text=text, start=anchor.start, speaker=anchor.speaker, first=first, last=last, anchor=position
+    )
 
 
 def _owner_present(owner: str, index: Index, anchor: int) -> bool:

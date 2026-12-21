@@ -41,9 +41,13 @@ TIME = r"\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?"
 CUE = re.compile(rf"^\s*(?P<start>{TIME})\s*-->\s*(?P<end>{TIME})", re.M)
 VOICE = re.compile(r"<v(?:\.[^ >]*)?\s+([^>]+)>")
 TAG = re.compile(r"<[^>]+>")
-TS_SPEAKER_TEXT = re.compile(rf"^\[?\(?(?P<ts>{TIME})\)?\]?\s*[-–]?\s*(?P<sp>[^:\[\]]{{1,48}}?):\s*(?P<text>.*)$")
+TS_SPEAKER_TEXT = re.compile(
+    rf"^\[?\(?(?P<ts>{TIME})\)?\]?\s*[-–]?\s*(?P<sp>[^:\[\]]{{1,48}}?):\s*(?P<text>.*)$"
+)
 ZOOM_HEADER = re.compile(rf"^\[(?P<sp>[^\]]{{1,48}})\]\s+(?P<ts>{TIME})\s*$")
-SPEAKER_TS_HEADER = re.compile(rf"^(?P<sp>[^\d:\[\]][^:\[\]]{{0,47}}?)\s*(?:\s{{2,}}|\t|\s[-–|]\s|\s\(|\s)\(?(?P<ts>{TIME})\)?\s*$")
+SPEAKER_TS_HEADER = re.compile(
+    rf"^(?P<sp>[^\d:\[\]][^:\[\]]{{0,47}}?)\s*(?:\s{{2,}}|\t|\s[-–|]\s|\s\(|\s)\(?(?P<ts>{TIME})\)?\s*$"
+)
 TS_ONLY = re.compile(rf"^\[?\(?(?P<ts>{TIME})\)?\]?\s*$")
 SPEAKER_TEXT = re.compile(r"^(?P<sp>[^:]{1,48}?):\s+(?P<text>\S.*)$")
 TS_TEXT = re.compile(rf"^\[?\(?(?P<ts>{TIME})\)?\]?\s+(?P<text>\S.*)$")
@@ -58,7 +62,26 @@ def parse_time(value: str) -> float:
     return seconds
 
 
-PARTICLES = {"de", "del", "la", "las", "los", "van", "von", "da", "das", "do", "dos", "di", "du", "le", "y", "e", "bin", "al"}
+PARTICLES = {
+    "de",
+    "del",
+    "la",
+    "las",
+    "los",
+    "van",
+    "von",
+    "da",
+    "das",
+    "do",
+    "dos",
+    "di",
+    "du",
+    "le",
+    "y",
+    "e",
+    "bin",
+    "al",
+}
 
 
 def plausible_speaker(name: str) -> bool:
@@ -70,7 +93,7 @@ def plausible_speaker(name: str) -> bool:
         return False
     if any(not (w[0].isupper() or w[0].isdigit() or w.lower() in PARTICLES) for w in words[1:]):
         return False
-    if any(ch in name for ch in ".?!;\"“”"):
+    if any(ch in name for ch in '.?!;"“”'):
         # "Dr." or "Jr." are fine, sentences are not
         if not re.fullmatch(r"[\w .'-]+", name) or name.count(".") > 2:
             return False
@@ -91,7 +114,11 @@ def parse(text: str, hint: str = "") -> list[Segment]:
             return parse_json(json.loads(text))
         except (json.JSONDecodeError, TypeError, KeyError):
             pass
-    if stripped.startswith("WEBVTT") or hint == ".vtt" or (hint != ".txt" and CUE.search(text) and "-->" in text):
+    if (
+        stripped.startswith("WEBVTT")
+        or hint == ".vtt"
+        or (hint != ".txt" and CUE.search(text) and "-->" in text)
+    ):
         return parse_cues(text)
     return parse_plain(text)
 
@@ -186,7 +213,11 @@ def parse_plain(text: str) -> list[Segment]:
             continue
         m = ZOOM_HEADER.match(line) or SPEAKER_TS_HEADER.match(line)
         if m and plausible_speaker(m.group("sp")):
-            pending_speaker, pending_time, open_block = m.group("sp").strip(), parse_time(m.group("ts")), False
+            pending_speaker, pending_time, open_block = (
+                m.group("sp").strip(),
+                parse_time(m.group("ts")),
+                False,
+            )
             continue
         m = TS_ONLY.match(line)
         if m:
@@ -218,7 +249,11 @@ def passages(segments: list[Segment], max_words: int = 60) -> list[Segment]:
     """Merge consecutive segments of the same speaker into passages of up to max_words."""
     out: list[Segment] = []
     for seg in segments:
-        if out and out[-1].speaker == seg.speaker and len(out[-1].text.split()) + len(seg.text.split()) <= max_words:
+        if (
+            out
+            and out[-1].speaker == seg.speaker
+            and len(out[-1].text.split()) + len(seg.text.split()) <= max_words
+        ):
             out[-1].text += " " + seg.text
             if out[-1].start is None:
                 out[-1].start = seg.start
