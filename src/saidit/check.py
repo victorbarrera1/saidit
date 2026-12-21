@@ -169,7 +169,8 @@ def _owner_present(owner: str, index: Index, anchor: int) -> bool:
 
 
 def check_claim(claim: Claim, index: Index, strict: float = 0.6, loose: float = 0.35) -> Result:
-    claim_tokens = [t for t in tokens(claim.text) if t not in index.name_tokens] or tokens(claim.text)
+    content = tokens(claim.text, summary=True) or tokens(claim.text)
+    claim_tokens = [t for t in content if t not in index.name_tokens] or content
     claim_tokens += number_tokens(claim.text)
     score, first, last = index.best(claim_tokens)
     result = Result(claim=claim, verdict=UNSUPPORTED, score=round(max(score, 0.0), 3))

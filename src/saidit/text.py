@@ -23,6 +23,17 @@ whats lets gotta
 """.split()
 )
 
+# words that summaries use about a meeting but people rarely say in it
+SUMMARY_WORDS = set(
+    """
+team group everyone attendees participant participants meeting discussion discuss discussed confirm confirmed
+mention mentioned note noted point pointed suggest suggested propose proposed review reviewed talk talked
+thought believe believed argue argued explain explained state stated add added agree agreed decide decided
+conclude concluded raise raised highlight highlighted express expressed emphasize emphasized also overall
+equipo grupo reunion discutio menciono senalo propuso comento acordo decidio
+""".split()
+)
+
 NUMBER_WORDS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
     "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40,
@@ -96,11 +107,15 @@ def number_tokens(text: str) -> list[str]:
     return [f"#{v:g}" for v in sorted(numbers(text))]
 
 
-def tokens(text: str) -> list[str]:
-    """Content words, stemmed, without stopwords or number words."""
+def tokens(text: str, summary: bool = False) -> list[str]:
+    """Content words, stemmed, without stopwords or number words.
+
+    With summary=True, words like "discussed" or "the team" that notes use
+    about a meeting are dropped too.
+    """
     out = []
     for w in words(text):
-        if w in STOPWORDS or w in NUMBER_WORDS:
+        if w in STOPWORDS or w in NUMBER_WORDS or (summary and w in SUMMARY_WORDS):
             continue
         if len(w) == 1 and not w.isdigit():
             continue
