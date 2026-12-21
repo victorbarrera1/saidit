@@ -85,6 +85,11 @@ def words(text: str) -> list[str]:
     return [w.replace(",", "").replace("'", "") for w in WORD.findall(fold(text))]
 
 
+def number_tokens(text: str) -> list[str]:
+    """Numbers as matchable tokens, so '22 euros' meets 'twenty two'."""
+    return [f"#{v:g}" for v in sorted(numbers(text))]
+
+
 def tokens(text: str) -> list[str]:
     """Content words, stemmed, without stopwords or number words."""
     out = []
