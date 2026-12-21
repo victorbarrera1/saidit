@@ -65,6 +65,7 @@ class Result:
     evidence: Evidence | None = None
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    unsaid: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -95,6 +96,9 @@ class Index:
 
     def _speaker_tokens(self, p: Segment) -> set[str]:
         return {stem(w) for w in words(p.speaker)} if p.speaker else set()
+
+    def said(self, token: str) -> bool:
+        return token in self.idf
 
     def weight(self, token: str) -> float:
         return self.idf.get(token, self.default_idf)
@@ -174,7 +178,15 @@ def check_claim(claim: Claim, index: Index, strict: float = 0.6, loose: float = 
             result.warnings.append("no owner")
         if not claim.dates:
             result.warnings.append("no due date")
-    if score < loose:
+    # words of the claim that nobody said anywhere in the meeting
+    original = {}
+    for w in words(claim.text):
+        original.setdefault(stem(w), w)
+    unsaid = [t for t in dict.fromkeys(claim_tokens) if not index.said(t) and not t.startswith("#")]
+    result.unsaid = [original.get(t, t) for t in unsaid]
+    total = sum(index.weight(t) for t in set(claim_tokens)) or 1.0
+    unsaid_share = sum(index.weight(t) for t in unsaid) / total
+    if score < loose or (score < strict and unsaid_share >= 0.4):
         return result
     result.evidence = _quote(index, first, last, set(claim_tokens), claim.owner)
     # details are checked in the matched window plus one passage on each side
