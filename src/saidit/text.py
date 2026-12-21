@@ -83,8 +83,12 @@ def stem(word: str) -> str:
     return word
 
 
+SPELLED = re.compile(r"\b(?:[a-z]_){2,}")
+
+
 def words(text: str) -> list[str]:
-    return [w.replace(",", "").replace("'", "") for w in WORD.findall(fold(text))]
+    folded = SPELLED.sub(lambda m: m.group(0).replace("_", ""), fold(text))  # D_V_D_ -> dvd
+    return [w.replace(",", "").replace("'", "") for w in WORD.findall(folded)]
 
 
 def number_tokens(text: str) -> list[str]:
