@@ -112,9 +112,14 @@ class Index:
 
     def best(self, claim_tokens: list[str], span: int = 3) -> tuple[float, int, int]:
         wanted = set(claim_tokens)
-        total = sum(self.weight(t) for t in wanted)
+        # numbers help when they match but do not count against a claim when they don't:
+        # a wrong number is reported as a mismatch, not as a missing match
+        plain = {t for t in wanted if not t.startswith("#")}
+        total = sum(self.weight(t) for t in plain)
         if not wanted or not self.passages:
             return 0.0, 0, 0
+        if not total:
+            total = 0.0
         # cheap prefilter: passages sharing at least one rare-ish token
         best = (0.0, 0, 0)
         for i in range(len(self.passages)):
@@ -126,7 +131,8 @@ class Index:
                     last = min(len(self.passages) - 1, first + size - 1)
                     toks, _ = self.window(first, last)
                     hit = sum(self.weight(t) for t in wanted & toks)
-                    score = hit / total - 0.02 * (last - first)
+                    bonus = sum(self.weight(t) for t in (wanted - plain) & toks)
+                    score = hit / (total + bonus) - 0.02 * (last - first) if total + bonus else 0.0
                     if score > best[0] + 1e-9:
                         best = (score, first, last)
         return best
